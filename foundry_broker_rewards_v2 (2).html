@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foundry Broker Rewards</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400;1,500&display=swap');
+
+:root {
+  --orange:     #f05323;
+  --amber:      #f18c21;
+  --gray:       #55565a;
+  --gray-dark:  #3e3f42;
+  --cream:      #f7f5f2;
+  --white:      #ffffff;
+  --border:     #e2ddd8;
+  --text:       #1f2937;
+  --mid:        #6b7280;
+  --green:      #2a7a3a;
+  --green-pale: #f0f5ee;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Jost','Futura PT','Futura Std','Century Gothic',sans-serif; background:var(--cream); color:var(--text); min-height:100vh; }
+
+.page { display:none; }
+.page.active { display:block; }
+#page-splash.active { display:flex !important; }
+
+/* ══════ SPLASH ══════ */
+#page-splash { display:flex !important; flex-direction:column; min-height:100vh; background:var(--gray); }
+
+.splash-stripe-top { height:14px; background:linear-gradient(90deg,var(--orange) 0%,var(--orange) 50%,var(--amber) 50%,var(--amber) 100%); }
+
+.splash-body {
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:3rem 2rem; text-align:center; position:relative; overflow:hidden;
+}
+.splash-body::before {
+  content:''; position:absolute; width:700px; height:700px;
+  background:radial-gradient(circle,rgba(240,83,35,0.16) 0%,transparent 68%);
+  top:50%; left:50%; transform:translate(-50%,-50%); pointer-events:none;
+}
+
+.logo-mark { margin-bottom:2rem; position:relative; z-index:1; }
+
+.splash-tagline {
+  font-size:0.7rem; font-weight:500; letter-spacing:0.26em; text-transform:uppercase;
+  color:#fff; margin-bottom:2.5rem; position:relative; z-index:1;
+}
+
+.splash-headline {
+  font-family:'Jost','Futura PT','Futura Std','Century Gothic',sans-serif;
+  font-size:2.5rem; font-weight:800; color:#fff; line-height:1.12;
+  letter-spacing:0.04em; text-transform:uppercase; margin-bottom:0.6rem; position:relative; z-index:1;
+}
+.splash-headline em { font-style:normal; font-weight:300; color:var(--amber); letter-spacing:0.06em; display:block; }
+
+.splash-sub {
+  color:#fff; font-size:0.92rem; font-weight:300; line-height:1.65;
+  max-width:440px; margin:0 auto 2.5rem; position:relative; z-index:1;
+}
+
+.splash-cta {
+  display:inline-flex; align-items:center; gap:0.6rem;
+  background:var(--orange); color:#fff; border:none; border-radius:8px;
+  padding:0.85rem 2.25rem; font-size:0.86rem; font-weight:700;
+  font-family:'Jost','Futura PT','Century Gothic',sans-serif;
+  letter-spacing:0.1em; text-transform:uppercase; cursor:pointer;
+  box-shadow:0 4px 20px rgba(240,83,35,0.38); transition:background 0.2s;
+  position:relative; z-index:1;
+}
+.splash-cta:hover { background:#d94418; }
+
+.splash-stripe-bot { height:10px; background:linear-gradient(90deg,var(--amber) 0%,var(--orange) 100%); }
+
+/* ══════ APP SHELL ══════ */
+#app-shell { display:none; }
+#app-shell.active { display:block; }
+
+nav {
+  background:var(--gray); height:58px; display:flex; align-items:center;
+  justify-content:space-between; padding:0 2rem; position:sticky; top:0; z-index:100;
+  border-top:3px solid var(--orange); box-shadow:0 2px 12px rgba(0,0,0,0.15);
+}
+
+.nav-logo { display:flex; align-items:center; gap:0.6rem; cursor:pointer; }
+.nav-logo-icon { width:28px; height:28px; }
+.nav-logo-text { font-family:'Jost','Futura PT',sans-serif; font-size:0.95rem; font-weight:700; color:#fff; letter-spacing:0.14em; text-transform:uppercase; }
+.nav-logo-text span { font-size:0.55rem; font-weight:400; color:rgba(255,255,255,0.45); display:block; letter-spacing:0.14em; text-transform:uppercase; margin-top:1px; }
+
+.nav-tabs { display:flex; gap:2px; }
+.nav-tabs button { background:none; border:none; color:rgba(255,255,255,0.5); font-family:'Jost','Futura PT',sans-serif; font-size:0.73rem; font-weight:500; letter-spacing:0.08em; text-transform:uppercase; padding:0.42rem 0.85rem; cursor:pointer; border-radius:5px; transition:all 0.18s; }
+.nav-tabs button:hover { color:#fff; background:rgba(255,255,255,0.07); }
+.nav-tabs button.active { color:#fff; background:var(--orange); }
+
+.nav-bal { display:flex; align-items:center; gap:0.5rem; background:rgba(240,83,35,0.14); border:1px solid rgba(240,83,35,0.35); border-radius:20px; padding:0.32rem 1rem; cursor:pointer; }
+.nav-bal .bl { color:rgba(255,255,255,0.5); font-size:0.65rem; text-transform:uppercase; letter-spacing:0.07em; }
+.nav-bal .bn { color:#fff; font-size:0.92rem; font-weight:700; }
+.nav-bal .bunit { color:var(--amber); font-size:0.72rem; font-weight:600; }
+
+.inner { max-width:980px; margin:0 auto; padding:2rem 1.5rem 4rem; }
+
+/* ── DASHBOARD HERO ── */
+.dash-hero { background:var(--gray); padding:2.5rem 2rem; position:relative; overflow:hidden; }
+.dash-hero::after { content:''; position:absolute; right:-60px; top:-80px; width:340px; height:340px; background:radial-gradient(circle,rgba(241,140,33,0.14) 0%,transparent 65%); pointer-events:none; }
+.dh-inner { max-width:980px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:2rem; position:relative; z-index:1; }
+.dh-text .eyebrow { font-size:0.62rem; font-weight:500; letter-spacing:0.25em; text-transform:uppercase; color:var(--amber); margin-bottom:0.5rem; }
+.dh-text h2 { font-family:'Jost','Futura PT',sans-serif; font-weight:800; color:#fff; font-size:1.75rem; line-height:1.15; letter-spacing:0.04em; text-transform:uppercase; margin-bottom:0.4rem; }
+.dh-text h2 span { color:var(--orange); }
+.dh-text p { color:rgba(255,255,255,0.5); font-size:0.83rem; line-height:1.6; max-width:360px; }
+.dh-stats { display:flex; gap:0.75rem; flex-shrink:0; }
+.stat-pill { background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.13); border-radius:10px; padding:0.9rem 1.2rem; text-align:center; min-width:90px; }
+.stat-pill .sn { font-family:'Jost','Futura PT',sans-serif; font-size:1.5rem; font-weight:700; color:#fff; line-height:1; margin-bottom:0.2rem; }
+.stat-pill .sn sup { font-size:0.8rem; color:var(--orange); }
+.stat-pill .sl { font-size:0.62rem; color:rgba(255,255,255,0.45); text-transform:uppercase; letter-spacing:0.06em; }
+
+/* ── TIER BAR ── */
+.tier-bar { background:var(--white); border:1px solid var(--border); border-radius:10px; padding:1.2rem 1.5rem; margin-bottom:1.75rem; }
+.tb-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:0.55rem; }
+.tb-label { font-size:0.74rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--gray); }
+.tb-sub { font-size:0.73rem; color:var(--mid); }
+.bar-track { height:7px; background:var(--border); border-radius:4px; overflow:hidden; margin-bottom:0.45rem; }
+.bar-fill { height:100%; background:linear-gradient(90deg,var(--orange),var(--amber)); border-radius:4px; }
+.tier-ticks { display:flex; justify-content:space-between; font-size:0.66rem; color:var(--mid); }
+
+/* ── SECTION HEADER ── */
+.sh { display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; }
+.sh h3 { font-family:'Jost','Futura PT',sans-serif; font-size:1.05rem; font-weight:700; letter-spacing:0.07em; text-transform:uppercase; color:var(--gray); }
+.see-all { font-size:0.73rem; font-weight:600; color:var(--orange); background:none; border:none; cursor:pointer; font-family:'Jost',sans-serif; text-decoration:underline; text-underline-offset:2px; }
+
+/* ── EARN CARDS ── */
+.earn-row { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:0.75rem; margin-bottom:2rem; }
+.earn-card { background:var(--white); border:1px solid var(--border); border-radius:10px; padding:1.1rem; display:flex; align-items:flex-start; gap:0.85rem; transition:box-shadow 0.2s,border-color 0.2s; }
+.earn-card:hover { box-shadow:0 4px 14px rgba(85,86,90,0.1); border-color:var(--amber); }
+.ec-icon { width:40px; height:40px; border-radius:8px; background:var(--cream); display:flex; align-items:center; justify-content:center; font-size:1.2rem; flex-shrink:0; }
+.ec-name { font-size:0.75rem; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:var(--gray); margin-bottom:0.2rem; }
+.ec-desc { font-size:0.72rem; color:var(--mid); line-height:1.4; margin-bottom:0.45rem; }
+.pts-tag { display:inline-block; background:rgba(240,83,35,0.1); color:var(--orange); font-size:0.7rem; font-weight:700; border-radius:20px; padding:0.16rem 0.55rem; letter-spacing:0.03em; }
+
+/* ── TIER LABELS ── */
+.tier-section-label {
+  display:flex; align-items:center; gap:0.75rem; margin:1.75rem 0 0.9rem;
+}
+.tier-section-label .tsl-line { flex:1; height:1px; background:var(--border); }
+.tier-section-label .tsl-text { font-size:0.68rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--mid); white-space:nowrap; }
+.tier-section-label .tsl-badge { font-size:0.65rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; padding:0.2rem 0.65rem; border-radius:20px; white-space:nowrap; }
+.tier-entry  { background:#fef0e8; color:var(--orange); }
+.tier-mid    { background:#fff3e6; color:var(--amber); }
+.tier-closed { background:#f0f5ee; color:var(--green); }
+
+/* ── CAT FILTER ── */
+.cat-filter { display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1.25rem; }
+.cat-btn { background:var(--white); border:1.5px solid var(--border); border-radius:20px; padding:0.36rem 1rem; font-size:0.73rem; font-weight:600; color:var(--mid); cursor:pointer; font-family:'Jost',sans-serif; transition:all 0.18s; letter-spacing:0.04em; }
+.cat-btn:hover, .cat-btn.active { border-color:var(--orange); background:var(--orange); color:#fff; }
+
+/* ── REWARD CARDS ── */
+.rewards-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(255px,1fr)); gap:1rem; }
+.rcard { background:var(--white); border:1px solid var(--border); border-radius:12px; overflow:hidden; transition:box-shadow 0.2s,transform 0.18s; cursor:pointer; }
+.rcard:hover { box-shadow:0 6px 24px rgba(85,86,90,0.13); transform:translateY(-2px); }
+.rcard.cant { opacity:0.52; cursor:default; }
+.rcard.cant:hover { transform:none; box-shadow:none; }
+.rcard-head { padding:1.1rem 1.1rem 0.65rem; display:flex; align-items:flex-start; justify-content:space-between; gap:0.75rem; }
+.rcard-ico { width:48px; height:48px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.4rem; flex-shrink:0; }
+.bg-a { background:#fef0e8; } .bg-b { background:#fff3e6; } .bg-c { background:#f0f5ee; } .bg-d { background:#eef3f8; } .bg-e { background:#f5f0ff; } .bg-f { background:#fff8e6; }
+.rcard-badge { font-size:0.62rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; padding:0.2rem 0.55rem; border-radius:20px; white-space:nowrap; }
+.b-entry    { background:#fef0e8; color:var(--orange); }
+.b-mid      { background:#fff3e6; color:var(--amber); }
+.b-premium  { background:#f0f5ee; color:var(--green); }
+.b-monthly  { background:#fef0e8; color:var(--orange); } /* annual */
+.b-quarterly{ background:#fff3e6; color:var(--amber); }
+.b-ondemand { background:#f0f0f0; color:var(--gray); }
+.rcard-body { padding:0 1.1rem 1.1rem; }
+.rcard-name { font-size:0.8rem; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:var(--gray); margin-bottom:0.25rem; }
+.rcard-detail { font-size:0.75rem; color:var(--mid); line-height:1.45; margin-bottom:0.85rem; }
+.rcard-foot { display:flex; align-items:center; justify-content:space-between; }
+.rcard-cost { font-size:0.82rem; font-weight:700; color:var(--orange); }
+.rcard-cost span { font-size:0.68rem; color:var(--mid); font-weight:400; }
+.rcard-period { font-size:0.66rem; color:var(--mid); margin-top:0.08rem; }
+.redeem-btn { background:var(--orange); color:#fff; border:none; border-radius:7px; padding:0.4rem 1rem; font-size:0.74rem; font-weight:700; cursor:pointer; font-family:'Jost',sans-serif; transition:background 0.18s; letter-spacing:0.04em; }
+.redeem-btn:hover { background:#d94418; }
+.redeem-btn.off { background:var(--border); color:var(--mid); cursor:not-allowed; }
+
+/* ── MEMBERSHIPS ── */
+.membership-list { display:flex; flex-direction:column; gap:0.75rem; margin-bottom:1.5rem; }
+.mi { background:var(--white); border:1px solid var(--border); border-radius:10px; padding:1rem 1.25rem; display:flex; align-items:center; gap:1rem; }
+.mi-ico { font-size:1.4rem; width:42px; height:42px; border-radius:8px; background:var(--cream); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.mi-body { flex:1; }
+.mi-name { font-size:0.84rem; font-weight:700; letter-spacing:0.04em; color:var(--gray); margin-bottom:0.15rem; }
+.mi-meta { font-size:0.72rem; color:var(--mid); }
+.mi-badge { font-size:0.7rem; font-weight:700; padding:0.22rem 0.7rem; border-radius:20px; background:var(--green-pale); color:var(--green); }
+.mi-badge.warn { background:#fff3e6; color:var(--amber); }
+
+/* ── ACTIVITY TABLE ── */
+.act-table { background:var(--white); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+.act-table table { width:100%; border-collapse:collapse; }
+.act-table thead { background:var(--gray); }
+.act-table thead th { color:rgba(255,255,255,0.5); font-size:0.67rem; font-weight:600; text-transform:uppercase; letter-spacing:0.07em; padding:0.7rem 1.25rem; text-align:left; }
+.act-table tbody tr { border-bottom:1px solid var(--border); }
+.act-table tbody tr:last-child { border-bottom:none; }
+.act-table tbody tr:hover { background:var(--cream); }
+.act-table tbody td { padding:0.82rem 1.25rem; font-size:0.82rem; color:var(--text); }
+.pt-pos { color:var(--green); font-weight:700; }
+.pt-neg { color:#c0392b; font-weight:700; }
+.atype { display:inline-flex; align-items:center; font-size:0.72rem; font-weight:600; padding:0.18rem 0.6rem; border-radius:20px; }
+.atype.tour   { background:#fef0e8; color:var(--orange); }
+.atype.deal   { background:#fff3e6; color:var(--amber); }
+.atype.redeem { background:#f0f0f2; color:var(--gray); }
+.atype.bonus  { background:var(--green-pale); color:var(--green); }
+
+/* ── MODAL ── */
+.overlay { display:none; position:fixed; inset:0; background:rgba(55,56,60,0.65); z-index:300; align-items:center; justify-content:center; padding:1rem; }
+.overlay.open { display:flex; }
+.modal { background:var(--white); border-radius:14px; padding:2rem; max-width:420px; width:100%; box-shadow:0 24px 64px rgba(0,0,0,0.2); text-align:center; }
+.m-top-stripe { height:4px; background:linear-gradient(90deg,var(--orange),var(--amber)); border-radius:4px 4px 0 0; margin:-2rem -2rem 1.5rem; }
+.modal-ico { font-size:2.6rem; margin-bottom:0.75rem; }
+.modal h3 { font-family:'Jost','Futura PT',sans-serif; font-size:1.05rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--gray); margin-bottom:0.45rem; }
+.modal-sub { font-size:0.83rem; color:var(--mid); line-height:1.55; margin-bottom:0.75rem; }
+.modal-info { background:var(--cream); border-radius:8px; padding:0.85rem 1rem; margin-bottom:1.25rem; text-align:left; font-size:0.78rem; color:var(--mid); line-height:1.6; }
+.modal-info strong { color:var(--gray); }
+.modal-actions { display:flex; gap:0.75rem; justify-content:center; }
+.m-cancel { background:var(--cream); border:1px solid var(--border); border-radius:8px; padding:0.58rem 1.4rem; font-size:0.82rem; cursor:pointer; font-family:'Jost',sans-serif; color:var(--mid); }
+.m-cancel:hover { background:var(--border); }
+.m-confirm { background:var(--orange); color:#fff; border:none; border-radius:8px; padding:0.58rem 1.75rem; font-size:0.82rem; font-weight:700; cursor:pointer; font-family:'Jost',sans-serif; transition:background 0.18s; }
+.m-confirm:hover { background:#d94418; }
+
+/* ── TOAST ── */
+.toast { position:fixed; bottom:2rem; left:50%; transform:translateX(-50%) translateY(100px); background:var(--gray); color:#fff; padding:0.82rem 1.75rem; border-radius:8px; font-size:0.84rem; font-weight:500; border-left:3px solid var(--orange); box-shadow:0 8px 32px rgba(0,0,0,0.2); z-index:500; transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1); white-space:nowrap; }
+.toast.show { transform:translateX(-50%) translateY(0); }
+
+.empty { text-align:center; padding:3rem 1rem; color:var(--mid); font-size:0.86rem; }
+.empty .ei { font-size:2.5rem; margin-bottom:0.75rem; }
+
+@media(max-width:600px) {
+  .dh-inner { flex-direction:column; align-items:flex-start; }
+  .dh-stats { flex-wrap:wrap; }
+  .nav-tabs { display:none; }
+  .inner { padding:1.25rem 1rem 3rem; }
+  .splash-headline { font-size:1.85rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════ SPLASH ══════ -->
+<div class="page active" id="page-splash">
+  <div class="splash-stripe-top"></div>
+  <div class="splash-body">
+    <div class="logo-mark">
+      <svg width="240" height="120" viewBox="0 0 240 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="240" height="20" rx="3" fill="#f05323"/>
+        <rect x="0" y="20" width="240" height="14" fill="#f18c21"/>
+        <rect x="0" y="34" width="240" height="86" rx="3" fill="#3e3f42"/>
+        <text x="120" y="88" text-anchor="middle" font-family="'Jost','Futura PT','Century Gothic',sans-serif" font-size="38" font-weight="800" letter-spacing="8" fill="#ffffff">FOUNDRY</text>
+        <text x="120" y="108" text-anchor="middle" font-family="'Jost','Futura PT','Century Gothic',sans-serif" font-size="10" font-weight="400" letter-spacing="9" fill="rgba(255,255,255,0.45)">COMMERCIAL</text>
+      </svg>
+    </div>
+    <div class="splash-tagline">Broker Incentive Program</div>
+    <h1 class="splash-headline">Show spaces. Close deals.<br><em>Earn rewards.</em></h1>
+    <p class="splash-sub">The Foundry Broker Rewards program turns every tour and transaction into points you can spend on dining, golf, memberships, merch, and more.</p>
+    <button class="splash-cta" onclick="enterApp()">Get Started &nbsp;→</button>
+  </div>
+  <div class="splash-stripe-bot"></div>
+</div>
+
+<!-- ══════ APP SHELL ══════ -->
+<div id="app-shell">
+  <nav>
+    <div class="nav-logo" onclick="backToSplash()">
+      <svg class="nav-logo-icon" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="28" height="28" rx="4" fill="#55565a"/>
+        <rect x="0" y="0" width="28" height="7" rx="4" fill="#f05323"/>
+        <rect x="0" y="7" width="28" height="5" fill="#f18c21"/>
+        <text x="14" y="24" text-anchor="middle" font-family="'Jost','Futura PT',sans-serif" font-size="9" font-weight="700" letter-spacing="1" fill="#fff">FDY</text>
+      </svg>
+      <div class="nav-logo-text">Foundry<span>Broker Rewards</span></div>
+    </div>
+    <div class="nav-tabs">
+      <button class="active" onclick="go('dashboard')">Home</button>
+      <button onclick="go('earn')">How to Earn</button>
+      <button onclick="go('catalog')">Rewards</button>
+      <button onclick="go('memberships')">My Memberships</button>
+      <button onclick="go('activity')">Activity</button>
+    </div>
+    <div class="nav-bal" onclick="go('catalog')">
+      <span class="bl">Balance</span>
+      <span class="bn" id="nav-pts">3,850</span>
+      <span class="bunit">pts</span>
+    </div>
+  </nav>
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="dash-hero">
+      <div class="dh-inner">
+        <div class="dh-text">
+          <div class="eyebrow">Foundry Broker Rewards</div>
+          <h2>Show. Close.<br><span>Get rewarded.</span></h2>
+          <p>Every tour and transaction earns points. Spend them on dining, golf, memberships, merch, and more.</p>
+        </div>
+        <div class="dh-stats">
+          <div class="stat-pill"><div class="sn" id="dash-pts">3,850<sup>pts</sup></div><div class="sl">Balance</div></div>
+          <div class="stat-pill"><div class="sn">4</div><div class="sl">Tours Q2</div></div>
+          <div class="stat-pill"><div class="sn">1</div><div class="sl">Deals YTD</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="inner">
+      <div class="tier-bar">
+        <div class="tb-head"><span class="tb-label">Gold Tier · 3,850 pts</span><span class="tb-sub">1,150 pts until Platinum</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:77%"></div></div>
+        <div class="tier-ticks"><span>Bronze · 0</span><span>Silver · 500</span><span>Gold · 2,000</span><span>Platinum · 5,000</span></div>
+      </div>
+      <div class="sh"><h3>Ways to Earn</h3><button class="see-all" onclick="go('earn')">See all →</button></div>
+      <div class="earn-row" id="dash-earn"></div>
+      <div class="sh"><h3>Featured Rewards</h3><button class="see-all" onclick="go('catalog')">Browse catalog →</button></div>
+      <div class="rewards-grid" id="dash-rewards"></div>
+    </div>
+  </div>
+
+  <!-- HOW TO EARN -->
+  <div class="page" id="page-earn">
+    <div class="inner">
+      <div class="sh"><h3>How to Earn Points</h3></div>
+      <div class="earn-row" id="earn-all"></div>
+    </div>
+  </div>
+
+  <!-- CATALOG -->
+  <div class="page" id="page-catalog">
+    <div class="inner">
+      <div class="sh"><h3>Rewards Catalog</h3></div>
+      <div class="cat-filter" id="cat-filter"></div>
+      <div id="rewards-all"></div>
+    </div>
+  </div>
+
+  <!-- MEMBERSHIPS -->
+  <div class="page" id="page-memberships">
+    <div class="inner">
+      <div class="sh"><h3>Active Memberships</h3></div>
+      <div class="membership-list" id="membership-list"></div>
+      <p style="font-size:0.76rem;color:var(--mid);line-height:1.6">Memberships are annual and renew each year automatically when you have enough points. Foundry will confirm access by email before renewal.</p>
+    </div>
+  </div>
+
+  <!-- ACTIVITY -->
+  <div class="page" id="page-activity">
+    <div class="inner">
+      <div class="sh"><h3>Points Activity</h3></div>
+      <div class="act-table">
+        <table>
+          <thead><tr><th>Date</th><th>Type</th><th>Detail</th><th style="text-align:right">Points</th></tr></thead>
+          <tbody id="act-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="m-top-stripe"></div>
+    <div class="modal-ico" id="m-icon">🎁</div>
+    <h3 id="m-title">Confirm Redemption</h3>
+    <p class="modal-sub" id="m-sub"></p>
+    <div class="modal-info" id="m-info"></div>
+    <div class="modal-actions">
+      <button class="m-cancel" onclick="closeModal()">Cancel</button>
+      <button class="m-confirm" onclick="confirmRedeem()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let pts = 3850;
+let pending = null;
+let catFilter = 'All';
+
+const EARN = [
+  { icon:'🏢', name:'Property Tour',           desc:'Show any Foundry property to a qualified prospect.',              pts:100  },
+  { icon:'🤝', name:'Deal Closed',             desc:'Execute a signed lease for a tenant at any Foundry property.',   pts:2000 },
+  { icon:'📋', name:'RFP Submission',          desc:'Submit a qualified RFP for a Foundry listing.',                  pts:250  },
+  { icon:'📅', name:'Second Tour / LOI Stage', desc:'Bring a prospect back for a follow-up showing or LOI.',          pts:500  },
+  { icon:'🎓', name:'Broker Event Attendance', desc:'Attend a Foundry broker lunch, tour, or networking event.',      pts:150  },
+  { icon:'📣', name:'Referral Bonus',          desc:'Refer another broker who closes a deal with Foundry.',           pts:750  },
+];
+
+// tier: 'entry' | 'mid' | 'premium' | 'membership'
+const REWARDS = [
+  // ── ENTRY TIER (Tour rewards) ──
+  { id:'r01', cat:'Gift Cards',  icon:'☕', bg:'bg-a', name:'Foxtail / Black Rooster Gift Card — $25',    badge:'Entry',    bc:'b-entry',    tier:'entry',  detail:'Coffee or lunch gift card to Foxtail Coffee or Black Rooster Taqueria.',              cost:100,  period:'one-time',    membership:false },
+  { id:'r02', cat:'Gift Cards',  icon:'🛒', bg:'bg-a', name:'Amazon / Visa Gift Card — $25',              badge:'Entry',    bc:'b-entry',    tier:'entry',  detail:'$25 Amazon or Visa gift card delivered digitally within 24 hours.',                  cost:150,  period:'one-time',    membership:false },
+  { id:'r03', cat:'Parking',     icon:'🅿️', bg:'bg-b', name:'Validated Downtown Parking',                 badge:'Entry',    bc:'b-entry',    tier:'entry',  detail:'One day of complimentary validated parking at a Foundry-managed downtown garage.',   cost:100,  period:'one-time',    membership:false },
+  { id:'r04', cat:'Merch',       icon:'🧊', bg:'bg-f', name:'Foundry Yeti Tumbler',                       badge:'Entry',    bc:'b-entry',    tier:'entry',  detail:'Custom Foundry-branded 30oz Yeti Rambler tumbler.',                                 cost:200,  period:'one-time',    membership:false },
+  { id:'r05', cat:'Merch',       icon:'📓', bg:'bg-f', name:'[Your Company] Leather Portfolio',                  badge:'Entry',    bc:'b-entry',    tier:'entry',  detail:'Premium leather portfolio embossed with your company logo — perfect for client meetings and closings.',           cost:250,  period:'one-time',    membership:false },
+  { id:'r06', cat:'Golf',        icon:'⛳', bg:'bg-c', name:'Round at Eagle Creek / Forest Lake',          badge:'Entry',    bc:'b-entry',    tier:'entry',  detail:'One round of golf at Eagle Creek or Forest Lake Golf Club.',                        cost:300,  period:'one-time',    membership:false },
+
+  // ── MID TIER (Deal advancing) ──
+  { id:'r07', cat:'Dining',      icon:'🍽️', bg:'bg-b', name:'Soseki / Kadence / Txokos — Dinner for Two', badge:'Mid-Tier', bc:'b-mid',      tier:'mid',    detail:'Dinner reservation for two at Soseki, Kadence, Txokos, or The Glass Knife.',        cost:600,  period:'one-time',    membership:false },
+  { id:'r08', cat:'Golf',        icon:'🏌️', bg:'bg-c', name:'Round at Lake Nona / Reunion / Grand Cypress',badge:'Mid-Tier', bc:'b-mid',      tier:'mid',    detail:'One round at a step-up course — Lake Nona, Reunion, Mission Inn, or Grand Cypress.',cost:800,  period:'one-time',    membership:false },
+  { id:'r09', cat:'Wellness',    icon:'💆', bg:'bg-a', name:'Spa Treatment — Ritz-Carlton / Waldorf',     badge:'Mid-Tier', bc:'b-mid',      tier:'mid',    detail:'Spa treatment at the Ritz-Carlton Grande Lakes or Waldorf Astoria Orlando.',        cost:900,  period:'one-time',    membership:false },
+  { id:'r10', cat:'Tickets',     icon:'⚽', bg:'bg-d', name:'Orlando City SC / Magic Ticket Package',      badge:'Mid-Tier', bc:'b-mid',      tier:'mid',    detail:'Two tickets to an Orlando City SC or Orlando Magic home game.',                     cost:700,  period:'one-time',    membership:false },
+  { id:'r11', cat:'Gift Cards',  icon:'🍷', bg:'bg-a', name:'Total Wine / Restaurant Gift Card — $25',    badge:'Entry',    bc:'b-entry',    tier:'entry',  detail:'$25 gift card to Total Wine or a local restaurant of your choice.',                cost:150,  period:'one-time',    membership:false },
+
+  // ── PREMIUM TIER (Closed deals) ──
+  { id:'r12', cat:'Golf',        icon:'⛳', bg:'bg-c', name:'Golf Foursome — CCO / Interlachen / Racquet', badge:'Annual',   bc:'b-monthly',  tier:'mid',detail:'Unaccompanied guest foursome at CCO, Interlachen, or Racquet Club.',               cost:5000, period:'per year',    membership:true  },
+  { id:'r13', cat:'Golf',        icon:'🏆', bg:'bg-c', name:'Bay Hill / Isleworth Round or Stay & Play',   badge:'Premium',  bc:'b-premium',  tier:'premium',detail:'A round at Bay Hill or Isleworth, or a stay-and-play resort course package.',       cost:6000, period:'one-time',    membership:false },
+  { id:'r14', cat:'Golf',        icon:'🍴', bg:'bg-c', name:'Club Lunch for Four',                         badge:'Premium',  bc:'b-premium',  tier:'premium',detail:'Lunch for up to four guests at the club following your round.',                      cost:600,  period:'one-time',    membership:false },
+  { id:'r15', cat:'Merch',       icon:'🏌️', bg:'bg-f', name:'Scotty Cameron Putter',                       badge:'Premium',  bc:'b-premium',  tier:'premium',detail:'Custom Scotty Cameron putter — the gold standard in short game.',                   cost:8000, period:'one-time',    membership:false },
+  { id:'r16', cat:'Merch',       icon:'⛳', bg:'bg-f', name:'Custom Pro V1 Dozen + Stamping',               badge:'Premium',  bc:'b-premium',  tier:'premium',detail:'Dozen Pro V1s with custom Foundry stamping.',                                       cost:800,  period:'one-time',    membership:false },
+  { id:'r17', cat:'Merch',       icon:'🎒', bg:'bg-f', name:'Vessel / Sun Mountain Golf Bag',               badge:'Premium',  bc:'b-premium',  tier:'premium',detail:'Premium Vessel or Sun Mountain staff bag.',                                         cost:1500, period:'one-time',    membership:false },
+  { id:'r18', cat:'Wellness',    icon:'💆', bg:'bg-a', name:'Alfond Inn Massage — Annual',                  badge:'Annual',   bc:'b-monthly',  tier:'mid',detail:'One 60-min massage at Alfond Inn, Winter Park. Scheduling handled by Foundry.',     cost:2500, period:'per year',    membership:true  },
+  { id:'r19', cat:'Dining',      icon:'🥂', bg:'bg-b', name:'Private Dining Buyout / Chefs Table',        badge:'Premium',  bc:'b-premium',  tier:'premium',detail:'Private dining room or chefs table experience at an Orlando landmark restaurant.', cost:7000, period:'one-time',    membership:false },
+  { id:'r20', cat:'Tickets',     icon:'🏀', bg:'bg-d', name:'Orlando Magic Suite Tickets',                  badge:'Premium',  bc:'b-premium',  tier:'premium',detail:'Suite tickets for you and a guest at an Orlando Magic home game.',                   cost:5000, period:'one-time',    membership:false },
+  { id:'r21', cat:'Experience',  icon:'🎣', bg:'bg-e', name:'Deep Sea Fishing Charter — Port Canaveral',    badge:'Premium',  bc:'b-premium',  tier:'premium',detail:'Full-day deep sea fishing charter out of Port Canaveral for up to four guests.',     cost:7000, period:'one-time',    membership:false },
+  { id:'r22', cat:'Experience',  icon:'🚁', bg:'bg-e', name:'Helicopter Tour — Orlando',                    badge:'Premium',  bc:'b-premium',  tier:'premium',detail:'Private helicopter tour over the Orlando skyline and surrounding area.',             cost:6000, period:'one-time',    membership:false },
+  { id:'r23', cat:'Hotels',      icon:'🏨', bg:'bg-d', name:'Weekend Stay — Alfond Inn / Ritz / Four Seasons',badge:'Premium',bc:'b-premium',  tier:'premium',detail:'One-night weekend stay at Alfond Inn, Ritz-Carlton Grande Lakes, or Four Seasons.',   cost:8000, period:'one-time',    membership:false },
+
+  // ── MEMBERSHIPS / AMENITIES ──
+  { id:'r24', cat:'Parking',     icon:'🅿️', bg:'bg-b', name:'Reserved / Valet Parking — Annual',         badge:'Annual',   bc:'b-monthly',  tier:'mid',detail:'Reserved or valet parking at your building — annual pass.',                       cost:2500, period:'per year',    membership:true  },
+  { id:'r25', cat:'Dining',      icon:'🍽️', bg:'bg-b', name:'Good Salt — Standing Two-Top Reservation',   badge:'Annual',   bc:'b-monthly',  tier:'premium',detail:'Priority two-top reservation at Good Salt on a recurring weekly date.',            cost:3000, period:'per year',    membership:true  },
+  { id:'r26', cat:'Dining',      icon:'🍸', bg:'bg-b', name:'Primrose / Mathers — Standing Reservation',  badge:'Annual',   bc:'b-monthly',  tier:'premium',detail:'Standing two-top at Primrose or Mathers via Team Market Group, rotated monthly.',   cost:2500, period:'per year',    membership:true  },
+  { id:'r27', cat:'Lounge',      icon:'🥂', bg:'bg-a', name:'Ava Lounge — Private Club Annual Access',    badge:'Annual',   bc:'b-monthly',  tier:'premium',detail:'Annual access to Ava Lounge private club with priority entry and reserved seating.',cost:4000, period:'per year',    membership:true  },
+  { id:'r28', cat:'Conference',  icon:'🏛️', bg:'bg-d', name:'Citrus Club — Conference Room Access',        badge:'Annual',   bc:'b-monthly',  tier:'mid',detail:'Monthly access to private conference room or meeting space at the Citrus Club downtown.',cost:2500,period:'per year',   membership:true  },
+  { id:'r29', cat:'Fitness',     icon:'🏋️', bg:'bg-a', name:'Building Fitness Membership',                 badge:'Annual',   bc:'b-monthly',  tier:'mid',detail:'Unlimited access to the fitness center at your preferred Foundry property.',        cost:1500,  period:'per year',    membership:true  },
+  { id:'r30', cat:'Dining',      icon:'☕', bg:'bg-b', name:'Building Café Credit — Annual',               badge:'Annual',   bc:'b-monthly',  tier:'mid',detail:'Café credit loaded to your account annually at the Foundry building café.',                               cost:1200,  period:'per year',    membership:true  },
+  { id:'r31', cat:'Transport',   icon:'🚗', bg:'bg-d', name:'Annual Car Detail Voucher',                  badge:'Annual',   bc:'b-monthly',  tier:'mid',detail:'Premium vehicle detailing at a partner location — redeemable annually.',                   cost:1500,  period:'per year',    membership:true  },
+  { id:'r32', cat:'Transport',   icon:'🚕', bg:'bg-b', name:'Uber Gift Card — $25',                        badge:'Entry',    bc:'b-entry',    tier:'entry',    detail:'$25 Uber credit delivered to your email.',                                         cost:150,  period:'one-time',    membership:false },
+  { id:'r33', cat:'Golf',        icon:'🏌️', bg:'bg-c', name:'Racquet Club Annual Guest Pass',             badge:'Annual',   bc:'b-monthly',  tier:'mid',detail:'Unaccompanied guest access to the Racquet Club — redeemable annually.',                cost:2000,  period:'per year',    membership:true  },
+
+  // ── MERCH ──
+  { id:'r34', cat:'Merch',       icon:'🎽', bg:'bg-f', name:'Peter Millar Performance Golf Shirt',          badge:'Entry',    bc:'b-entry',    tier:'entry',  detail:'Premium Peter Millar performance golf shirt — one of the best in the game.',       cost:250,  period:'one-time',    membership:false },
+  { id:'r35', cat:'Merch',       icon:'🧊', bg:'bg-f', name:'Yeti Rambler 30oz Tumbler',                    badge:'Entry',    bc:'b-entry',    tier:'entry',  detail:'30oz Yeti Rambler in your color — keeps drinks cold all day on the road.',          cost:150,  period:'one-time',    membership:false },
+  { id:'r36', cat:'Merch',       icon:'🧥', bg:'bg-f', name:'Patagonia Nano Puff Jacket',                   badge:'Mid-Tier', bc:'b-mid',      tier:'mid',    detail:'Patagonia Nano Puff in your size — a staple for travel and site visits.',           cost:400,  period:'one-time',    membership:false },
+  { id:'r37', cat:'Merch',       icon:'👜', bg:'bg-f', name:'Tumi Alpha Carry-On / Duffle',                 badge:'Mid-Tier', bc:'b-mid',      tier:'mid',    detail:'Tumi Alpha carry-on or duffle — built for brokers who are always on the move.',    cost:600,  period:'one-time',    membership:false },
+  { id:'r38', cat:'Merch',       icon:'⌚', bg:'bg-f', name:'Apple Watch Series — Latest',                  badge:'Mid-Tier', bc:'b-mid',      tier:'mid',    detail:'Latest Apple Watch Series — a practical luxury for the broker who has everything.', cost:800,  period:'one-time',    membership:false },
+  { id:'r39', cat:'Merch',       icon:'🎒', bg:'bg-f', name:'Vessel Golf Bag',                              badge:'Premium',  bc:'b-premium',  tier:'premium',detail:'Vessel stand bag — clean, premium, and a head-turner on any course.',              cost:1200, period:'one-time',    membership:false },
+  { id:'r40', cat:'Merch',       icon:'🖊️', bg:'bg-f', name:'Montblanc Meisterstuck Pen',                   badge:'Entry',    bc:'b-entry',    tier:'entry',  detail:'Montblanc Meisterstuck ballpoint pen — the closer pen for the closer.',            cost:350,  period:'one-time',    membership:false },
+  { id:'r43', cat:'Merch',       icon:'👞', bg:'bg-f', name:'Allen Edmonds Dress Shoes',                    badge:'Mid-Tier', bc:'b-mid',      tier:'mid',    detail:'Allen Edmonds Park Avenue or similar — classic footwear for client meetings.',      cost:500,  period:'one-time',    membership:false },
+  { id:'r44', cat:'Merch',       icon:'🎧', bg:'bg-f', name:'Sony WH-1000XM5 Headphones',                   badge:'Mid-Tier', bc:'b-mid',      tier:'mid',    detail:'Sony flagship noise-canceling headphones — perfect for flights and focus.',        cost:700,  period:'one-time',    membership:false },
+  { id:'r45', cat:'Merch',       icon:'💼', bg:'bg-f', name:'Knomo / Hartmann Leather Briefcase',           badge:'Mid-Tier', bc:'b-mid',      tier:'mid',    detail:'Premium leather briefcase — sharp enough for a closing, durable enough for daily use.',cost:550, period:'one-time', membership:false },
+
+  // ── ACCESS / RECOGNITION ──
+  { id:'r41', cat:'Access',      icon:'🔑', bg:'bg-e', name:'Priority Off-Market Deal Access',              badge:'Premium',  bc:'b-premium',  tier:'premium',detail:'Early access to Foundry next off-market listing or deal flow before it hits the market.',cost:1000,period:'one-time',membership:false },
+  { id:'r42', cat:'Access',      icon:'📰', bg:'bg-e', name:'Broker Spotlight — Foundry Newsletter',        badge:'Entry',    bc:'b-entry',    tier:'entry',  detail:'Featured spotlight in Foundry broker newsletter or deal recap email blast.',     cost:0,    period:'one-time',    membership:false },
+];
+
+const ACTIVITY = [
+  { date:'Jun 12, 2025', type:'tour',   label:'Tour',        detail:'550 N. Orange Ave',      pts:'+100'   },
+  { date:'Jun 05, 2025', type:'deal',   label:'Deal Closed', detail:'1000 Legion Place',      pts:'+2,000' },
+  { date:'May 28, 2025', type:'tour',   label:'Tour',        detail:'4800 Metric Dr',         pts:'+100'   },
+  { date:'May 20, 2025', type:'redeem', label:'Redeemed',    detail:'Good Salt (Monthly)',     pts:'−700'   },
+  { date:'May 15, 2025', type:'tour',   label:'Tour',        detail:'390 N. Orange Ave',      pts:'+250'   },
+  { date:'May 08, 2025', type:'bonus',  label:'Bonus',       detail:'Q2 Broker Event',        pts:'+150'   },
+  { date:'Apr 30, 2025', type:'redeem', label:'Redeemed',    detail:'Parking (Monthly)',       pts:'−600'   },
+  { date:'Apr 22, 2025', type:'tour',   label:'Tour',        detail:'5000 Millenia Blvd',     pts:'+100'   },
+];
+
+const MEMBERSHIPS = [
+  { icon:'🅿️', name:'Reserved Parking — Monthly',         meta:'Monthly · renews Jul 1',              warn:false },
+  { icon:'🍽️', name:'Good Salt — Standing Reservation',   meta:'Monthly · renews Jul 1',              warn:false },
+  { icon:'🏋️', name:'Building Fitness Membership',         meta:'Monthly · renews Jul 1 · low points', warn:true  },
+];
+
+// ── HELPERS ──
+function fmt(n) { return Number(n).toLocaleString(); }
+function updatePts() {
+  document.getElementById('nav-pts').textContent = fmt(pts);
+  document.getElementById('dash-pts').textContent = fmt(pts) + 'pts';
+}
+
+function earnHTML(e) {
+  return `<div class="earn-card">
+    <div class="ec-icon">${e.icon}</div>
+    <div>
+      <div class="ec-name">${e.name}</div>
+      <div class="ec-desc">${e.desc}</div>
+      <span class="pts-tag">${e.pts > 0 ? '+' + fmt(e.pts) + ' pts' : 'Free'}</span>
+    </div>
+  </div>`;
+}
+
+function rewardHTML(r) {
+  const ok = pts >= r.cost;
+  return `<div class="rcard${ok?'':' cant'}" onclick="${ok?`openModal('${r.id}')`:``}">
+    <div class="rcard-head">
+      <div class="rcard-ico ${r.bg}">${r.icon}</div>
+      <span class="rcard-badge ${r.bc}">${r.badge}</span>
+    </div>
+    <div class="rcard-body">
+      <div class="rcard-name">${r.name}</div>
+      <div class="rcard-detail">${r.detail}</div>
+      <div class="rcard-foot">
+        <div>
+          <div class="rcard-cost">${r.cost === 0 ? 'Free' : fmt(r.cost) + ' <span>pts</span>'}</div>
+          <div class="rcard-period">${r.period}</div>
+        </div>
+        <button class="redeem-btn${ok?'':' off'}" ${ok?'':'disabled'}>${ok?'Redeem':'Need pts'}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function tierDivider(label, badgeCls) {
+  return `<div class="tier-section-label">
+    <div class="tsl-line"></div>
+    <span class="tsl-badge ${badgeCls}">${label}</span>
+    <div class="tsl-line"></div>
+  </div><div class="rewards-grid" style="margin-bottom:0.5rem">`;
+}
+
+// ── RENDERS ──
+function renderDash() {
+  document.getElementById('dash-earn').innerHTML = EARN.slice(0,4).map(earnHTML).join('');
+  document.getElementById('dash-rewards').innerHTML = REWARDS.slice(0,6).map(rewardHTML).join('');
+}
+
+function renderEarn() {
+  document.getElementById('earn-all').innerHTML = EARN.map(earnHTML).join('');
+}
+
+function renderCatalog() {
+  const cats = ['All', 'Entry', 'Mid-Tier', 'Premium'];
+  document.getElementById('cat-filter').innerHTML = cats.map(c =>
+    `<button class="cat-btn${catFilter===c?' active':''}" onclick="setCat('${c}')">${c}</button>`
+  ).join('');
+
+  const tierMap = { 'Entry':'entry', 'Mid-Tier':'mid', 'Premium':'premium' };
+
+  if (catFilter !== 'All') {
+    const key = tierMap[catFilter];
+    const filtered = REWARDS.filter(r => r.tier === key || r.tier === 'membership' && (
+      (key==='entry' && r.cost <= 300) ||
+      (key==='mid'   && r.cost > 300 && r.cost <= 900) ||
+      (key==='premium' && r.cost > 900)
+    ));
+    document.getElementById('rewards-all').innerHTML = `<div class="rewards-grid">${filtered.map(rewardHTML).join('')}</div>`;
+    return;
+  }
+
+  // All view — grouped by tier
+  const tiers = [
+    { label:'Entry Tier — Tour Rewards',         cls:'tier-entry',  fn: r => r.tier==='entry'   },
+    { label:'Mid-Tier — Deal Advancing',          cls:'tier-mid',    fn: r => r.tier==='mid' || (r.tier==='membership' && r.cost<=900) },
+    { label:'Premium Tier — Closed Deal Rewards', cls:'tier-closed', fn: r => r.tier==='premium' || (r.tier==='membership' && r.cost>900) },
+  ];
+  let html = '';
+  tiers.forEach(t => {
+    const items = REWARDS.filter(t.fn);
+    if (!items.length) return;
+    html += tierDivider(t.label, t.cls);
+    html += items.map(rewardHTML).join('');
+    html += '</div>';
+  });
+  document.getElementById('rewards-all').innerHTML = html;
+}
+
+function setCat(c) { catFilter = c; renderCatalog(); }
+
+function renderMemberships() {
+  const el = document.getElementById('membership-list');
+  if (!MEMBERSHIPS.length) {
+    el.innerHTML = `<div class="empty"><div class="ei">🎯</div>No active memberships yet. Redeem points in the Rewards Catalog.</div>`;
+    return;
+  }
+  el.innerHTML = MEMBERSHIPS.map(m => `
+    <div class="mi">
+      <div class="mi-ico">${m.icon}</div>
+      <div class="mi-body"><div class="mi-name">${m.name}</div><div class="mi-meta">${m.meta}</div></div>
+      <span class="mi-badge${m.warn?' warn':''}">${m.warn?'Renewing Soon':'Active'}</span>
+    </div>`).join('');
+}
+
+function renderActivity() {
+  document.getElementById('act-body').innerHTML = ACTIVITY.map(a =>
+    `<tr>
+      <td>${a.date}</td>
+      <td><span class="atype ${a.type}">${a.label}</span></td>
+      <td>${a.detail}</td>
+      <td style="text-align:right" class="${a.pts.startsWith('+')?'pt-pos':'pt-neg'}">${a.pts}</td>
+    </tr>`).join('');
+}
+
+// ── NAV ──
+function enterApp() {
+  document.getElementById('page-splash').classList.remove('active');
+  document.getElementById('page-splash').style.display = 'none';
+  document.getElementById('app-shell').classList.add('active');
+  renderDash();
+}
+
+function backToSplash() {
+  document.getElementById('app-shell').classList.remove('active');
+  document.getElementById('page-splash').style.display = 'flex';
+  document.getElementById('page-splash').classList.add('active');
+}
+
+function go(name) {
+  document.querySelectorAll('#app-shell .page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-tabs button').forEach((b,i) => {
+    b.classList.remove('active');
+    if (['dashboard','earn','catalog','memberships','activity'][i] === name) b.classList.add('active');
+  });
+  if (name==='earn')        renderEarn();
+  if (name==='catalog')     renderCatalog();
+  if (name==='memberships') renderMemberships();
+  if (name==='activity')    renderActivity();
+  if (name==='dashboard')   renderDash();
+}
+
+// ── MODAL ──
+function openModal(id) {
+  const r = REWARDS.find(x => x.id===id);
+  if (!r) return;
+  pending = r;
+  document.getElementById('m-icon').textContent = r.icon;
+  document.getElementById('m-title').textContent = r.name;
+  document.getElementById('m-sub').textContent = r.membership
+    ? `This is an annual membership — it renews automatically each year.`
+    : 'This is a one-time redemption.';
+  document.getElementById('m-info').innerHTML =
+    `<strong>Cost:</strong> ${r.cost === 0 ? 'Free' : fmt(r.cost) + ' pts'} · ${r.period}<br>
+     <strong>Your balance:</strong> ${fmt(pts)} pts → ${fmt(pts - r.cost)} pts after<br>
+     <strong>About:</strong> ${r.detail}`;
+  document.getElementById('overlay').classList.add('open');
+}
+
+function closeModal() { document.getElementById('overlay').classList.remove('open'); pending = null; }
+
+function confirmRedeem() {
+  if (!pending) return;
+  pts -= pending.cost;
+  ACTIVITY.unshift({ date:'Just now', type:'redeem', label:'Redeemed', detail:`${pending.name}`, pts:'−'+fmt(pending.cost) });
+  if (pending.membership && !MEMBERSHIPS.find(m => m.name===pending.name)) {
+    MEMBERSHIPS.unshift({ icon:pending.icon, name:pending.name, meta:'Annual · starts today', warn:false });
+  }
+  updatePts(); closeModal(); renderDash(); renderCatalog();
+  showToast(`${pending.icon} "${pending.name}" redeemed — check your email.`);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3800);
+}
+</script>
+</body>
+</html>
